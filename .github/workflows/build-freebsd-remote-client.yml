@@ -16,6 +16,9 @@ concurrency:
   group: build-windows-freebsd-remote-client
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   build-windows-x86_64:
     runs-on: windows-2022
@@ -83,3 +86,29 @@ jobs:
           path: target/release/zed.exe
           if-no-files-found: error
           compression-level: 0
+
+      # Artifacts require a signed-in session, so also publish the binary as a
+      # release asset, which can be downloaded anonymously.
+      - name: Publish release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: freebsd-remote-client-1.30.2
+          name: Zed 1.30.2 Windows client with FreeBSD remote support
+          body: |
+            Windows x86_64 build of Zed 1.30.2 with SSH remote support for FreeBSD hosts.
+
+            Matches the FreeBSD `editors/zed` package (1.30.2). On the FreeBSD host:
+
+            ```
+            mkdir -p ~/.zed_server
+            cp /usr/local/bin/zed-remote-server-stable-1.30.2+stable \
+               ~/.zed_server/zed-remote-server-stable-1.30.2+stable.610ea4b8de1c6e887f03563f067278002f41256e
+            chmod +x ~/.zed_server/zed-remote-server-stable-1.30.2+stable.610ea4b8de1c6e887f03563f067278002f41256e
+            ```
+
+            Or set `ZED_APP_VERSION=1.30.2+stable` on Windows and keep the package's file name.
+          prerelease: true
+          draft: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: target/release/zed.exe
