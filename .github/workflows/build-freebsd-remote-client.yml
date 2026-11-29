@@ -4,6 +4,13 @@ name: Build Windows client (FreeBSD remote support)
 # client can connect to a FreeBSD host over SSH. Not part of upstream CI.
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - freebsd-remote-client
+    paths:
+      - "crates/remote/**"
+      - "crates/zed/**"
+      - ".github/workflows/build-freebsd-remote-client.yml"
 
 concurrency:
   group: build-windows-freebsd-remote-client
@@ -25,6 +32,24 @@ jobs:
       # and matches the FreeBSD package's remote server version.
       ZED_COMMIT_SHA: "610ea4b8de1c6e887f03563f067278002f41256e"
     steps:
+      - name: Free disk space
+        shell: pwsh
+        run: |
+          Get-PSDrive C | Select-Object Used, Free | Format-List
+          foreach ($path in @(
+            "$env:ProgramFiles\Android",
+            "$env:ProgramFiles\dotnet",
+            "$env:ProgramFiles\Microsoft\jdk*",
+            "C:\hostedtoolcache\windows\Java_*",
+            "C:\hostedtoolcache\windows\node"
+          )) {
+            if (Test-Path $path) {
+              Write-Host "removing $path"
+              Remove-Item -Path $path -Recurse -Force -ErrorAction SilentlyContinue
+            }
+          }
+          Get-PSDrive C | Select-Object Used, Free | Format-List
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -49,8 +74,7 @@ jobs:
 
       - name: Show artifact
         shell: pwsh
-        run: |
-          Get-Item target/release/zed.exe | Format-List Name, Length, LastWriteTime
+        run: Get-Item target/release/zed.exe | Format-List Name, Length, LastWriteTime
 
       - name: Upload zed.exe
         uses: actions/upload-artifact@v4
