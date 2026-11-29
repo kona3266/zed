@@ -4,13 +4,6 @@ name: Build Windows client (FreeBSD remote support)
 # client can connect to a FreeBSD host over SSH. Not part of upstream CI.
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - freebsd-remote-client
-    paths:
-      - "crates/remote/**"
-      - "crates/zed/**"
-      - ".github/workflows/build-freebsd-remote-client.yml"
 
 concurrency:
   group: build-windows-freebsd-remote-client
