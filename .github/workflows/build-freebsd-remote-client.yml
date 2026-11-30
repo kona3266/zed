@@ -22,6 +22,10 @@ jobs:
       CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
       CARGO_PROFILE_RELEASE_DEBUG: "false"
       CARGO_NET_RETRY: "10"
+      # build.rs records "$GITHUB_RUN_NUMBER" in the app version metadata. Pin it
+      # so the remote server file name is stable across builds instead of
+      # changing with every run.
+      GITHUB_RUN_NUMBER: "0"
       # Pinned to the v1.20.2 commit so the version string matches the FreeBSD
       # package's remote server (editors/zed 1.20.2 ships
       # bin/zed-remote-server-stable-1.20.2+stable).
@@ -64,7 +68,8 @@ jobs:
         run: |
           $version = (Select-String -Path crates/zed/Cargo.toml -Pattern '^version = "(.+)"' -List).Matches.Groups[1].Value
           # AppVersion::load builds the metadata as "<channel>.<GITHUB_RUN_NUMBER>.<sha>"
-          $appVersion = "$version+stable.$env:GITHUB_RUN_NUMBER.$env:ZED_COMMIT_SHA"
+          $runNumber = if ($env:GITHUB_RUN_NUMBER) { $env:GITHUB_RUN_NUMBER } else { "0" }
+          $appVersion = "$version+stable.$runNumber.$env:ZED_COMMIT_SHA"
           Write-Host "Zed version: $appVersion"
           Write-Host "FreeBSD remote server file name:"
           Write-Host "  ~/.zed_server/zed-remote-server-stable-$appVersion"
