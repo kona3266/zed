@@ -63,9 +63,13 @@ jobs:
         shell: pwsh
         run: |
           $version = (Select-String -Path crates/zed/Cargo.toml -Pattern '^version = "(.+)"' -List).Matches.Groups[1].Value
-          Write-Host "Zed version: $version+stable.$env:ZED_COMMIT_SHA"
+          # AppVersion::load builds the metadata as "<channel>.<GITHUB_RUN_NUMBER>.<sha>"
+          $appVersion = "$version+stable.$env:GITHUB_RUN_NUMBER.$env:ZED_COMMIT_SHA"
+          Write-Host "Zed version: $appVersion"
           Write-Host "FreeBSD remote server file name:"
-          Write-Host "  ~/.zed_server/zed-remote-server-stable-$version+stable.$env:ZED_COMMIT_SHA"
+          Write-Host "  ~/.zed_server/zed-remote-server-stable-$appVersion"
+          Write-Host "(confirm against the first line of the Zed log: 'starting zed version ...')"
+          "APP_VERSION=$appVersion" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Show artifact
         shell: pwsh
